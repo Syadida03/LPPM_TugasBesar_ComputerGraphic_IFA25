@@ -1,0 +1,28 @@
+:root {
+      --bg-panel: rgba(255, 240, 245, 0.88);
+      --border-soft: rgba(184, 93, 119, 0.25);
+      --accent: #b85d77;
+      --accent-hover: #9f4962;
+      --accent-soft: #ffcad4;
+      --btn-bg: rgba(255, 255, 255, 0.78);
+      --btn-hover: #ffc2d1;
+      --text-main: #3b1d29;
+      --text-muted: #7a5262;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      overflow: hidden;
+      font: 13.5px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+    }
+
+    canvas {
+      display: block;
+      touch-action: none;
+    }
+
+    [hidden] { display: none !important; }
+
