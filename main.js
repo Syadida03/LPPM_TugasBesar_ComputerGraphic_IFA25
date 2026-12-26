@@ -1,6 +1,6 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-const $ = id => document.getElementById(id);
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+const $ = (id) => document.getElementById(id);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -26,32 +26,36 @@ orbit.maxDistance = 30;
 orbit.mouseButtons = {
   LEFT: THREE.MOUSE.ROTATE,
   MIDDLE: THREE.MOUSE.DOLLY,
-  RIGHT: THREE.MOUSE.PAN
+  RIGHT: THREE.MOUSE.PAN,
 };
 orbit.touches = {
   ONE: THREE.TOUCH.ROTATE,
-  TWO: THREE.TOUCH.DOLLY_PAN
+  TWO: THREE.TOUCH.DOLLY_PAN,
 };
 
-addEventListener('keydown', e => {
-  if (e.key === 'Shift') {
+addEventListener("keydown", (e) => {
+  if (e.key === "Shift") {
     orbit.mouseButtons.LEFT = THREE.MOUSE.PAN;
   }
 });
-addEventListener('keyup', e => {
-  if (e.key === 'Shift') {
+addEventListener("keyup", (e) => {
+  if (e.key === "Shift") {
     orbit.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
   }
 });
-addEventListener('blur', () => {
+addEventListener("blur", () => {
   orbit.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
 });
 
 /* ---------- Helper Material & Geometri ---------- */
 const mat = (color, opt = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...opt });
-const WOOD = mat(0xc08a52), DARK = mat(0x1d1d22), BLUE = mat(0x1c338c, { roughness: 0.4 });
+const WOOD = mat(0xc08a52),
+  DARK = mat(0x1d1d22),
+  BLUE = mat(0x1c338c, { roughness: 0.4 });
 const CHROME = mat(0xc9ced4, { metalness: 0.7, roughness: 0.25 });
-const WHITE = mat(0xf2f2ee), GRAY = mat(0x6d7178), CARD = mat(0xa97c50);
+const WHITE = mat(0xf2f2ee),
+  GRAY = mat(0x6d7178),
+  CARD = mat(0xa97c50);
 const GLASS = mat(0xd9ccb0, { roughness: 0.1 });
 const DOOR_WOOD = mat(0x9e6838, { roughness: 0.55 });
 const FRAME_WOOD = mat(0x6e4422, { roughness: 0.65 });
@@ -79,23 +83,30 @@ function item(name, x, y, z, ry = 0) {
 }
 
 function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-const textTex = (lines, w, h, size) => canvasTex(w, h, g => {
-  g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#222'; g.font = `${size}px sans-serif`;
-  lines.forEach((s, i) => g.fillText(s, 20, size * 1.5 * (i + 1)));
-});
+const textTex = (lines, w, h, size) =>
+  canvasTex(w, h, (g) => {
+    g.fillStyle = "#f4f4f2";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#222";
+    g.font = `${size}px sans-serif`;
+    lines.forEach((s, i) => g.fillText(s, 20, size * 1.5 * (i + 1)));
+  });
 
 /* ---------- Ruangan (dinding 1 sisi agar tembus pandang dari luar saat diputar 360°) ---------- */
-const tiles = canvasTex(128, 128, g => {
-  g.fillStyle = '#dcdcd6'; g.fillRect(0, 0, 128, 128);
-  g.strokeStyle = '#8d8d88'; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128);
+const tiles = canvasTex(128, 128, (g) => {
+  g.fillStyle = "#dcdcd6";
+  g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = "#8d8d88";
+  g.lineWidth = 3;
+  g.strokeRect(0, 0, 128, 128);
 });
 tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping;
 tiles.repeat.set(13, 17);
@@ -112,8 +123,8 @@ plane(8, 3.2, wall, 0, 1.6, 5, 0, Math.PI);
 plane(10, 3.2, wall, -4, 1.6, 0, 0, Math.PI / 2);
 plane(10, 3.2, wall, 4, 1.6, 0, 0, -Math.PI / 2);
 
-/* ---------- Pintu Interaktif (Klik untuk Buka / Tutup) ---------- */
-const pintu = item('Pintu ruangan', -3.3, 0, 4.94, Math.PI);
+/* ---------- Pintu Interaktif ---------- */
+const pintu = item("Pintu ruangan", -3.3, 0, 4.94, Math.PI);
 // Kusen kiri, kanan, atas
 box(0.07, 2.15, 0.12, FRAME_WOOD, -0.48, 1.075, 0, pintu);
 box(0.07, 2.15, 0.12, FRAME_WOOD, 0.48, 1.075, 0, pintu);
@@ -138,6 +149,23 @@ box(0.11, 0.022, 0.022, CHROME, 0.76, 1.02, -0.05, engselPintu).userData.isPintu
 let pintuTerbuka = false;
 let targetSudutPintu = 0;
 
+/* ---------- Benda & Furnitur ---------- */
+function meja(name, x, z, ry) {
+  const g = item(name, x, 0, z, ry);
+  box(1.6, 0.06, 0.65, WOOD, 0, 0.75, 0, g);
+  box(1.56, 0.012, 0.62, GLASS, 0, 0.787, 0, g);
+  box(0.05, 0.72, 0.6, DARK, -0.75, 0.36, 0, g);
+  box(0.05, 0.72, 0.6, DARK, 0.75, 0.36, 0, g);
+  box(1.46, 0.4, 0.03, WOOD, 0, 0.5, -0.2, g);
+  return g;
+}
+
+[-0.8, 0.8].forEach((x, i) => {
+  meja("Meja depan " + (i + 1), x, -2, 0);
+  meja("Meja belakang " + (i + 1), x, 1.6, Math.PI);
+});
+[-1.02, 0.62].forEach((z, i) => meja("Meja samping " + (i + 1), -1.95, z, Math.PI / 2));
+
 /* ---------- Cahaya & 4 Lampu Gantung Fisik ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x777066, 1);
 const sun = new THREE.DirectionalLight(0xfff1d6, 1.4);
@@ -153,7 +181,7 @@ orbit.target.set(-0.5, 0.9, -1);
 camera.position.set(2.5, 2.7, 4.5);
 orbit.update();
 scene.background = new THREE.Color(0xaed4f2);
-addEventListener('resize', () => {
+addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
