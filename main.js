@@ -1,139 +1,167 @@
-  import * as THREE from 'three';
-  import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-  const $ = id => document.getElementById(id);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
-  const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-  renderer.setSize(innerWidth, innerHeight);
-  renderer.shadowMap.enabled = true;
-  document.body.appendChild(renderer.domElement);
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const $ = id => document.getElementById(id);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
 
-  /* ---------- Kontrol Kamera 360° Bebas (Touchpad Laptop) ---------- */
-  const orbit = new OrbitControls(camera, renderer.domElement);
-  orbit.enableDamping = true;
-  orbit.dampingFactor = 0.08;
-  orbit.enableRotate = true;
-  orbit.enablePan = true;
-  orbit.enableZoom = true;
-  orbit.rotateSpeed = 1.0;
-  orbit.panSpeed = 1.0;
-  orbit.zoomSpeed = 1.1;
-  orbit.minPolarAngle = 0.01;
-  orbit.maxPolarAngle = Math.PI - 0.01;
-  orbit.minDistance = 0.5;
-  orbit.maxDistance = 30;
-  orbit.mouseButtons = {
-    LEFT: THREE.MOUSE.ROTATE,
-    MIDDLE: THREE.MOUSE.DOLLY,
-    RIGHT: THREE.MOUSE.PAN
-  };
-  orbit.touches = {
-    ONE: THREE.TOUCH.ROTATE,
-    TWO: THREE.TOUCH.DOLLY_PAN
-  };
+/* ---------- Kontrol Kamera 360° Bebas (Touchpad Laptop) ---------- */
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.dampingFactor = 0.08;
+orbit.enableRotate = true;
+orbit.enablePan = true;
+orbit.enableZoom = true;
+orbit.rotateSpeed = 1.0;
+orbit.panSpeed = 1.0;
+orbit.zoomSpeed = 1.1;
+orbit.minPolarAngle = 0.01;
+orbit.maxPolarAngle = Math.PI - 0.01;
+orbit.minDistance = 0.5;
+orbit.maxDistance = 30;
+orbit.mouseButtons = {
+  LEFT: THREE.MOUSE.ROTATE,
+  MIDDLE: THREE.MOUSE.DOLLY,
+  RIGHT: THREE.MOUSE.PAN
+};
+orbit.touches = {
+  ONE: THREE.TOUCH.ROTATE,
+  TWO: THREE.TOUCH.DOLLY_PAN
+};
 
-  addEventListener('keydown', e => {
-    if (e.key === 'Shift') {
-      orbit.mouseButtons.LEFT = THREE.MOUSE.PAN;
-    }
-  });
-  addEventListener('keyup', e => {
-    if (e.key === 'Shift') {
-      orbit.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
-    }
-  });
-  addEventListener('blur', () => {
+addEventListener('keydown', e => {
+  if (e.key === 'Shift') {
+    orbit.mouseButtons.LEFT = THREE.MOUSE.PAN;
+  }
+});
+addEventListener('keyup', e => {
+  if (e.key === 'Shift') {
     orbit.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
-  });
-
-  /* ---------- Helper Material & Geometri ---------- */
-  const mat = (color, opt = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...opt });
-  const WOOD = mat(0xc08a52), DARK = mat(0x1d1d22), BLUE = mat(0x1c338c, { roughness: 0.4 });
-  const CHROME = mat(0xc9ced4, { metalness: 0.7, roughness: 0.25 });
-  const WHITE = mat(0xf2f2ee), GRAY = mat(0x6d7178), CARD = mat(0xa97c50);
-  const GLASS = mat(0xd9ccb0, { roughness: 0.1 });
-  const DOOR_WOOD = mat(0x9e6838, { roughness: 0.55 });
-  const FRAME_WOOD = mat(0x6e4422, { roughness: 0.65 });
-
-  function mesh(geo, m, x, y, z, parent) {
-    const o = new THREE.Mesh(geo, m);
-    o.position.set(x, y, z);
-    o.castShadow = o.receiveShadow = true;
-    parent.add(o);
-    return o;
   }
-  const box = (w, h, d, m, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, p);
-  const cyl = (r, h, m, x, y, z, p) => mesh(new THREE.CylinderGeometry(r, r, h, 24), m, x, y, z, p);
+});
+addEventListener('blur', () => {
+  orbit.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
+});
 
-  const objects = [];
-  function item(name, x, y, z, ry = 0) {
-    const g = new THREE.Group();
-    g.name = name;
-    g.position.set(x, y, z);
-    g.rotation.y = ry;
-    g.userData.awal = { p: g.position.clone(), r: g.rotation.clone() };
-    scene.add(g);
-    objects.push(g);
-    return g;
-  }
+/* ---------- Helper Material & Geometri ---------- */
+const mat = (color, opt = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...opt });
+const WOOD = mat(0xc08a52), DARK = mat(0x1d1d22), BLUE = mat(0x1c338c, { roughness: 0.4 });
+const CHROME = mat(0xc9ced4, { metalness: 0.7, roughness: 0.25 });
+const WHITE = mat(0xf2f2ee), GRAY = mat(0x6d7178), CARD = mat(0xa97c50);
+const GLASS = mat(0xd9ccb0, { roughness: 0.1 });
+const DOOR_WOOD = mat(0x9e6838, { roughness: 0.55 });
+const FRAME_WOOD = mat(0x6e4422, { roughness: 0.65 });
 
-  function canvasTex(w, h, draw) {
-    const c = document.createElement('canvas');
-    c.width = w; c.height = h;
-    draw(c.getContext('2d'), w, h);
-    const t = new THREE.CanvasTexture(c);
-    t.colorSpace = THREE.SRGBColorSpace;
-    return t;
-  }
-  const textTex = (lines, w, h, size) => canvasTex(w, h, g => {
-    g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#222'; g.font = `${size}px sans-serif`;
-    lines.forEach((s, i) => g.fillText(s, 20, size * 1.5 * (i + 1)));
-  });
+function mesh(geo, m, x, y, z, parent) {
+  const o = new THREE.Mesh(geo, m);
+  o.position.set(x, y, z);
+  o.castShadow = o.receiveShadow = true;
+  parent.add(o);
+  return o;
+}
+const box = (w, h, d, m, x, y, z, p) => mesh(new THREE.BoxGeometry(w, h, d), m, x, y, z, p);
+const cyl = (r, h, m, x, y, z, p) => mesh(new THREE.CylinderGeometry(r, r, h, 24), m, x, y, z, p);
 
-  /* ---------- Ruangan (dinding 1 sisi agar tembus pandang dari luar saat diputar 360°) ---------- */
-  const tiles = canvasTex(128, 128, g => {
-    g.fillStyle = '#dcdcd6'; g.fillRect(0, 0, 128, 128);
-    g.strokeStyle = '#8d8d88'; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128);
-  });
-  tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping;
-  tiles.repeat.set(13, 17);
+const objects = [];
+function item(name, x, y, z, ry = 0) {
+  const g = new THREE.Group();
+  g.name = name;
+  g.position.set(x, y, z);
+  g.rotation.y = ry;
+  g.userData.awal = { p: g.position.clone(), r: g.rotation.clone() };
+  scene.add(g);
+  objects.push(g);
+  return g;
+}
 
-  function plane(w, h, m, x, y, z, rx, ry) {
-    const o = mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, scene);
-    o.rotation.set(rx, ry, 0);
-    o.castShadow = false;
-  }
-  const wall = mat(0xe9e9e6, { side: THREE.FrontSide });
-  plane(8, 10, mat(0xffffff, { map: tiles, roughness: 0.3, side: THREE.FrontSide }), 0, 0, 0, -Math.PI / 2, 0);
-  plane(8, 3.2, wall, 0, 1.6, -5, 0, 0);
-  plane(8, 3.2, wall, 0, 1.6, 5, 0, Math.PI);
-  plane(10, 3.2, wall, -4, 1.6, 0, 0, Math.PI / 2);
-  plane(10, 3.2, wall, 4, 1.6, 0, 0, -Math.PI / 2);
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const textTex = (lines, w, h, size) => canvasTex(w, h, g => {
+  g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#222'; g.font = `${size}px sans-serif`;
+  lines.forEach((s, i) => g.fillText(s, 20, size * 1.5 * (i + 1)));
+});
 
-  /* ---------- Cahaya & 4 Lampu Gantung Fisik ---------- */
-  const hemi = new THREE.HemisphereLight(0xffffff, 0x777066, 1);
-  const sun = new THREE.DirectionalLight(0xfff1d6, 1.4);
-  sun.position.set(5, 7, 3);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
-  sun.shadow.bias = -0.001;
+/* ---------- Ruangan (dinding 1 sisi agar tembus pandang dari luar saat diputar 360°) ---------- */
+const tiles = canvasTex(128, 128, g => {
+  g.fillStyle = '#dcdcd6'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = '#8d8d88'; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128);
+});
+tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping;
+tiles.repeat.set(13, 17);
 
-  scene.add(hemi, sun);
+function plane(w, h, m, x, y, z, rx, ry) {
+  const o = mesh(new THREE.PlaneGeometry(w, h), m, x, y, z, scene);
+  o.rotation.set(rx, ry, 0);
+  o.castShadow = false;
+}
+const wall = mat(0xe9e9e6, { side: THREE.FrontSide });
+plane(8, 10, mat(0xffffff, { map: tiles, roughness: 0.3, side: THREE.FrontSide }), 0, 0, 0, -Math.PI / 2, 0);
+plane(8, 3.2, wall, 0, 1.6, -5, 0, 0);
+plane(8, 3.2, wall, 0, 1.6, 5, 0, Math.PI);
+plane(10, 3.2, wall, -4, 1.6, 0, 0, Math.PI / 2);
+plane(10, 3.2, wall, 4, 1.6, 0, 0, -Math.PI / 2);
 
-  orbit.target.set(-0.5, 0.9, -1);
-  camera.position.set(2.5, 2.7, 4.5);
+/* ---------- Pintu Interaktif (Klik untuk Buka / Tutup) ---------- */
+const pintu = item('Pintu ruangan', -3.3, 0, 4.94, Math.PI);
+// Kusen kiri, kanan, atas
+box(0.07, 2.15, 0.12, FRAME_WOOD, -0.48, 1.075, 0, pintu);
+box(0.07, 2.15, 0.12, FRAME_WOOD, 0.48, 1.075, 0, pintu);
+box(1.03, 0.07, 0.12, FRAME_WOOD, 0, 2.115, 0, pintu);
+
+// Engsel di sisi kiri kusen (x = -0.445) agar daun pintu berayun realistis
+const engselPintu = new THREE.Group();
+engselPintu.position.set(-0.445, 0, 0.02);
+pintu.add(engselPintu);
+
+// Daun pintu (lebar 0.89, pusat di x = +0.445 dari engsel)
+const daunPintu = box(0.89, 2.08, 0.045, DOOR_WOOD, 0.445, 1.04, 0, engselPintu);
+daunPintu.userData.isPintu = true;
+// Variasi panel kayu pada daun pintu
+box(0.65, 0.75, 0.055, FRAME_WOOD, 0.445, 1.5, 0, engselPintu).userData.isPintu = true;
+box(0.65, 0.75, 0.055, FRAME_WOOD, 0.445, 0.6, 0, engselPintu).userData.isPintu = true;
+// Gagang/handle pintu depan & belakang
+box(0.03, 0.16, 0.08, CHROME, 0.8, 1.0, 0, engselPintu).userData.isPintu = true;
+box(0.11, 0.022, 0.022, CHROME, 0.76, 1.02, 0.05, engselPintu).userData.isPintu = true;
+box(0.11, 0.022, 0.022, CHROME, 0.76, 1.02, -0.05, engselPintu).userData.isPintu = true;
+
+let pintuTerbuka = false;
+let targetSudutPintu = 0;
+
+/* ---------- Cahaya & 4 Lampu Gantung Fisik ---------- */
+const hemi = new THREE.HemisphereLight(0xffffff, 0x777066, 1);
+const sun = new THREE.DirectionalLight(0xfff1d6, 1.4);
+sun.position.set(5, 7, 3);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
+sun.shadow.bias = -0.001;
+
+scene.add(hemi, sun);
+
+orbit.target.set(-0.5, 0.9, -1);
+camera.position.set(2.5, 2.7, 4.5);
+orbit.update();
+scene.background = new THREE.Color(0xaed4f2);
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+renderer.setAnimationLoop(() => {
+  // Animasi buka-tutup pintu dengan rotasi halus
+  engselPintu.rotation.y = THREE.MathUtils.lerp(engselPintu.rotation.y, targetSudutPintu, 0.12);
   orbit.update();
-  scene.background = new THREE.Color(0xaed4f2);
-  addEventListener('resize', () => {
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(innerWidth, innerHeight);
-  });
-
-  renderer.setAnimationLoop(() => {
-    orbit.update();
-    renderer.render(scene, camera);
-  });
+  renderer.render(scene, camera);
+});
