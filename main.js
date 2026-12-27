@@ -160,11 +160,26 @@ function meja(name, x, z, ry) {
   return g;
 }
 
+function kursi(name, x, z, ry) {
+  const g = item(name, x, 0, z, ry);
+  box(0.45, 0.07, 0.43, BLUE, 0, 0.47, 0, g);
+  box(0.45, 0.4, 0.05, BLUE, 0, 0.76, 0.2, g);
+  box(0.49, 0.03, 0.04, CHROME, 0, 0.975, 0.2, g);
+  for (const sx of [-0.2, 0.2]) {
+    cyl(0.017, 0.46, CHROME, sx, 0.23, -0.18, g);
+    cyl(0.017, 0.97, CHROME, sx * 1.15, 0.485, 0.2, g);
+  }
+}
+
 [-0.8, 0.8].forEach((x, i) => {
   meja("Meja depan " + (i + 1), x, -2, 0);
   meja("Meja belakang " + (i + 1), x, 1.6, Math.PI);
 });
 [-1.02, 0.62].forEach((z, i) => meja("Meja samping " + (i + 1), -1.95, z, Math.PI / 2));
+[-0.8, 0.8].forEach((x, i) => kursi('Kursi belakang ' + (i + 1), x, 2.2, 0));
+[-1, 0.6].forEach((z, i) => kursi('Kursi samping ' + (i + 1), -2.6, z, -Math.PI / 2));
+[-3, -2.2, -1.4, -0.6].forEach((x, i) => kursi('Kursi dinding ' + (i + 1), x, -4.7, Math.PI));
+[-0.8, 0.8].forEach((x, i) => kursi('Kursi depan ' + (i + 1), x, -2.6, Math.PI));
 
 /* ---------- Cahaya & 4 Lampu Gantung Fisik ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x777066, 1);
