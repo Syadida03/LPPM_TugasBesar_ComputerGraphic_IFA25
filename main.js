@@ -176,10 +176,55 @@ function kursi(name, x, z, ry) {
   meja("Meja belakang " + (i + 1), x, 1.6, Math.PI);
 });
 [-1.02, 0.62].forEach((z, i) => meja("Meja samping " + (i + 1), -1.95, z, Math.PI / 2));
-[-0.8, 0.8].forEach((x, i) => kursi('Kursi belakang ' + (i + 1), x, 2.2, 0));
-[-1, 0.6].forEach((z, i) => kursi('Kursi samping ' + (i + 1), -2.6, z, -Math.PI / 2));
-[-3, -2.2, -1.4, -0.6].forEach((x, i) => kursi('Kursi dinding ' + (i + 1), x, -4.7, Math.PI));
-[-0.8, 0.8].forEach((x, i) => kursi('Kursi depan ' + (i + 1), x, -2.6, Math.PI));
+[-0.8, 0.8].forEach((x, i) => kursi("Kursi belakang " + (i + 1), x, 2.2, 0));
+[-1, 0.6].forEach((z, i) => kursi("Kursi samping " + (i + 1), -2.6, z, -Math.PI / 2));
+[-3, -2.2, -1.4, -0.6].forEach((x, i) => kursi("Kursi dinding " + (i + 1), x, -4.7, Math.PI));
+[-0.8, 0.8].forEach((x, i) => kursi("Kursi depan " + (i + 1), x, -2.6, Math.PI));
+
+// Menambah furnitur yang ada di dinding
+const papan = item("Papan tulis", 2, 1.55, -4.95);
+box(2, 1.15, 0.04, CHROME, 0, 0, 0, papan);
+mesh(
+  new THREE.PlaneGeometry(1.92, 1.07),
+  mat(0xffffff, {
+    map: textTex([""], 512, 288, 40),
+  }),
+  0,
+  0,
+  0.025,
+  papan,
+);
+
+const jam = item("Jam dinding", -2.2, 2.35, -4.95);
+cyl(0.24, 0.05, CHROME, 0, 0, 0, jam).rotation.x = Math.PI / 2;
+mesh(new THREE.CircleGeometry(0.2, 32), WHITE, 0, 0, 0.03, jam);
+box(0.015, 0.15, 0.01, DARK, 0, 0.07, 0.04, jam);
+box(0.11, 0.015, 0.01, DARK, -0.05, 0, 0.04, jam);
+
+const wifi = item("Kertas Wi-Fi", -0.7, 1.55, -4.98);
+mesh(
+  new THREE.PlaneGeometry(0.55, 0.35),
+  mat(0xffffff, {
+    map: textTex(["SSID: LPPM-5G", "PASS: ********"], 320, 200, 32),
+  }),
+  0,
+  0,
+  0,
+  wifi,
+);
+
+const layar = item("Layar proyektor", 3.93, 1.65, -1.5, -Math.PI / 2);
+box(2, 2.2, 0.02, DARK, 0, 0, 0, layar);
+box(1.86, 1.95, 0.02, WHITE, 0, 0.06, 0.012, layar);
+cyl(0.05, 2.15, WHITE, 0, -1.14, 0.03, layar).rotation.z = Math.PI / 2;
+
+function jendela(name, x, y, z, ry) {
+  const g = item(name, x, y, z, ry);
+  box(1.1, 1.5, 0.03, mat(0xbfe3ff, { emissive: 0x88bbee, emissiveIntensity: 0.6 }), 0, 0, 0, g);
+  for (let i = 0; i < 14; i++) box(1.12, 0.055, 0.02, WHITE, 0, -0.7 + i * 0.108, 0.04, g);
+}
+jendela("Jendela samping", 3.96, 1.7, 1.2, -Math.PI / 2);
+jendela("Jendela belakang", -1.2, 1.7, 4.96, Math.PI);
 
 /* ---------- Cahaya & 4 Lampu Gantung Fisik ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x777066, 1);
