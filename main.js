@@ -223,6 +223,22 @@ cyl(0.17, 0.5, DARK, 0, 0.27, 0, kabel);
 const stop = item('Stop kontak', 0, 0.82, -2);
 box(0.16, 0.06, 0.1, WHITE, 0, 0, 0, stop);
 
+/* ---------- Tekstur Foto Anggota ---------- */
+const fotoMat = mat(0xffffff, { map: textTex(['Foto anggota', 'Pilih file di panel'], 512, 384, 42) });
+new THREE.TextureLoader().load('assets/img/Foto_kelompok.jpeg', t => {
+  t.colorSpace = THREE.SRGBColorSpace;
+  scene.traverse(o => {
+    if (o.userData.foto) {
+      o.material.map = t;
+      o.material.needsUpdate = true;
+    }
+  });
+});
+const bingkai = item('Bingkai foto', -3.95, 1.7, 0, Math.PI / 2);
+box(1.7, 1.3, 0.04, WOOD, 0, 0, 0, bingkai);
+const foto = mesh(new THREE.PlaneGeometry(1.56, 1.16), fotoMat, 0, 0, 0.025, bingkai);
+foto.userData.foto = true;
+
 /* ---------- Cahaya & 4 Lampu Gantung Fisik ---------- */
 const hemi = new THREE.HemisphereLight(0xffffff, 0x777066, 1);
 const sun = new THREE.DirectionalLight(0xfff1d6, 1.4);
