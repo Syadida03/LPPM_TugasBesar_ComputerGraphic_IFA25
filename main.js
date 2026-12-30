@@ -1,6 +1,6 @@
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-const $ = id => document.getElementById(id);
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+const $ = (id) => document.getElementById(id);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -26,32 +26,36 @@ orbit.maxDistance = 30;
 orbit.mouseButtons = {
   LEFT: THREE.MOUSE.ROTATE,
   MIDDLE: THREE.MOUSE.DOLLY,
-  RIGHT: THREE.MOUSE.PAN
+  RIGHT: THREE.MOUSE.PAN,
 };
 orbit.touches = {
   ONE: THREE.TOUCH.ROTATE,
-  TWO: THREE.TOUCH.DOLLY_PAN
+  TWO: THREE.TOUCH.DOLLY_PAN,
 };
 
-addEventListener('keydown', e => {
-  if (e.key === 'Shift') {
+addEventListener("keydown", (e) => {
+  if (e.key === "Shift") {
     orbit.mouseButtons.LEFT = THREE.MOUSE.PAN;
   }
 });
-addEventListener('keyup', e => {
-  if (e.key === 'Shift') {
+addEventListener("keyup", (e) => {
+  if (e.key === "Shift") {
     orbit.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
   }
 });
-addEventListener('blur', () => {
+addEventListener("blur", () => {
   orbit.mouseButtons.LEFT = THREE.MOUSE.ROTATE;
 });
 
 /* ---------- Helper Material & Geometri ---------- */
 const mat = (color, opt = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, ...opt });
-const WOOD = mat(0xc08a52), DARK = mat(0x1d1d22), BLUE = mat(0x1c338c, { roughness: 0.4 });
+const WOOD = mat(0xc08a52),
+  DARK = mat(0x1d1d22),
+  BLUE = mat(0x1c338c, { roughness: 0.4 });
 const CHROME = mat(0xc9ced4, { metalness: 0.7, roughness: 0.25 });
-const WHITE = mat(0xf2f2ee), GRAY = mat(0x6d7178), CARD = mat(0xa97c50);
+const WHITE = mat(0xf2f2ee),
+  GRAY = mat(0x6d7178),
+  CARD = mat(0xa97c50);
 const GLASS = mat(0xd9ccb0, { roughness: 0.1 });
 const DOOR_WOOD = mat(0x9e6838, { roughness: 0.55 });
 const FRAME_WOOD = mat(0x6e4422, { roughness: 0.65 });
@@ -79,23 +83,30 @@ function item(name, x, y, z, ry = 0) {
 }
 
 function canvasTex(w, h, draw) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  draw(c.getContext("2d"), w, h);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-const textTex = (lines, w, h, size) => canvasTex(w, h, g => {
-  g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, w, h);
-  g.fillStyle = '#222'; g.font = `${size}px sans-serif`;
-  lines.forEach((s, i) => g.fillText(s, 20, size * 1.5 * (i + 1)));
-});
+const textTex = (lines, w, h, size) =>
+  canvasTex(w, h, (g) => {
+    g.fillStyle = "#f4f4f2";
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = "#222";
+    g.font = `${size}px sans-serif`;
+    lines.forEach((s, i) => g.fillText(s, 20, size * 1.5 * (i + 1)));
+  });
 
 /* ---------- Ruangan (dinding 1 sisi agar tembus pandang dari luar saat diputar 360°) ---------- */
-const tiles = canvasTex(128, 128, g => {
-  g.fillStyle = '#dcdcd6'; g.fillRect(0, 0, 128, 128);
-  g.strokeStyle = '#8d8d88'; g.lineWidth = 3; g.strokeRect(0, 0, 128, 128);
+const tiles = canvasTex(128, 128, (g) => {
+  g.fillStyle = "#dcdcd6";
+  g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = "#8d8d88";
+  g.lineWidth = 3;
+  g.strokeRect(0, 0, 128, 128);
 });
 tiles.wrapS = tiles.wrapT = THREE.RepeatWrapping;
 tiles.repeat.set(13, 17);
@@ -113,7 +124,7 @@ plane(10, 3.2, wall, -4, 1.6, 0, 0, Math.PI / 2);
 plane(10, 3.2, wall, 4, 1.6, 0, 0, -Math.PI / 2);
 
 /* ---------- Pintu Interaktif (Klik untuk Buka / Tutup) ---------- */
-const pintu = item('Pintu ruangan', -3.3, 0, 4.94, Math.PI);
+const pintu = item("Pintu ruangan", -3.3, 0, 4.94, Math.PI);
 // Kusen kiri, kanan, atas
 box(0.07, 2.15, 0.12, FRAME_WOOD, -0.48, 1.075, 0, pintu);
 box(0.07, 2.15, 0.12, FRAME_WOOD, 0.48, 1.075, 0, pintu);
@@ -161,33 +172,48 @@ function kursi(name, x, z, ry) {
 }
 
 [-0.8, 0.8].forEach((x, i) => {
-  meja('Meja depan ' + (i + 1), x, -2, 0);
-  meja('Meja belakang ' + (i + 1), x, 1.6, Math.PI);
+  meja("Meja depan " + (i + 1), x, -2, 0);
+  meja("Meja belakang " + (i + 1), x, 1.6, Math.PI);
 });
-[-1.02, 0.62].forEach((z, i) => meja('Meja samping ' + (i + 1), -1.95, z, Math.PI / 2));
-[-0.8, 0.8].forEach((x, i) => kursi('Kursi belakang ' + (i + 1), x, 2.2, 0));
-[-1, 0.6].forEach((z, i) => kursi('Kursi samping ' + (i + 1), -2.6, z, -Math.PI / 2));
-[-3, -2.2, -1.4, -0.6].forEach((x, i) => kursi('Kursi dinding ' + (i + 1), x, -4.7, Math.PI));
-[-0.8, 0.8].forEach((x, i) => kursi('Kursi depan ' + (i + 1), x, -2.6, Math.PI));
+[-1.02, 0.62].forEach((z, i) => meja("Meja samping " + (i + 1), -1.95, z, Math.PI / 2));
+[-0.8, 0.8].forEach((x, i) => kursi("Kursi belakang " + (i + 1), x, 2.2, 0));
+[-1, 0.6].forEach((z, i) => kursi("Kursi samping " + (i + 1), -2.6, z, -Math.PI / 2));
+[-3, -2.2, -1.4, -0.6].forEach((x, i) => kursi("Kursi dinding " + (i + 1), x, -4.7, Math.PI));
+[-0.8, 0.8].forEach((x, i) => kursi("Kursi depan " + (i + 1), x, -2.6, Math.PI));
 
-const papan = item('Papan tulis', 2, 1.55, -4.95);
+// Furnitur Dinding
+const papan = item("Papan tulis", 2, 1.55, -4.95);
 box(2, 1.15, 0.04, CHROME, 0, 0, 0, papan);
-mesh(new THREE.PlaneGeometry(1.92, 1.07), mat(0xffffff, {
-  map: textTex(['4,79 kN/m²', '483,79 kg/m²', '0,048379 kg/cm²'], 512, 288, 40)
-}), 0, 0, 0.025, papan);
+mesh(
+  new THREE.PlaneGeometry(1.92, 1.07),
+  mat(0xffffff, {
+    map: textTex(["4,79 kN/m²", "483,79 kg/m²", "0,048379 kg/cm²"], 512, 288, 40),
+  }),
+  0,
+  0,
+  0.025,
+  papan,
+);
 
-const jam = item('Jam dinding', -2.2, 2.35, -4.95);
+const jam = item("Jam dinding", -2.2, 2.35, -4.95);
 cyl(0.24, 0.05, CHROME, 0, 0, 0, jam).rotation.x = Math.PI / 2;
 mesh(new THREE.CircleGeometry(0.2, 32), WHITE, 0, 0, 0.03, jam);
 box(0.015, 0.15, 0.01, DARK, 0, 0.07, 0.04, jam);
 box(0.11, 0.015, 0.01, DARK, -0.05, 0, 0.04, jam);
 
-const wifi = item('Kertas Wi-Fi', -0.7, 1.55, -4.98);
-mesh(new THREE.PlaneGeometry(0.55, 0.35), mat(0xffffff, {
-  map: textTex(['SSID: LPPM-5G', 'PASS: ********'], 320, 200, 32)
-}), 0, 0, 0, wifi);
+const wifi = item("Kertas Wi-Fi", -0.7, 1.55, -4.98);
+mesh(
+  new THREE.PlaneGeometry(0.55, 0.35),
+  mat(0xffffff, {
+    map: textTex(["SSID: LPPM-5G", "PASS: ********"], 320, 200, 32),
+  }),
+  0,
+  0,
+  0,
+  wifi,
+);
 
-const layar = item('Layar proyektor', 3.93, 1.65, -1.5, -Math.PI / 2);
+const layar = item("Layar proyektor", 3.93, 1.65, -1.5, -Math.PI / 2);
 box(2, 2.2, 0.02, DARK, 0, 0, 0, layar);
 box(1.86, 1.95, 0.02, WHITE, 0, 0.06, 0.012, layar);
 cyl(0.05, 2.15, WHITE, 0, -1.14, 0.03, layar).rotation.z = Math.PI / 2;
@@ -197,44 +223,45 @@ function jendela(name, x, y, z, ry) {
   box(1.1, 1.5, 0.03, mat(0xbfe3ff, { emissive: 0x88bbee, emissiveIntensity: 0.6 }), 0, 0, 0, g);
   for (let i = 0; i < 14; i++) box(1.12, 0.055, 0.02, WHITE, 0, -0.7 + i * 0.108, 0.04, g);
 }
-jendela('Jendela samping', 3.96, 1.7, 1.2, -Math.PI / 2);
-jendela('Jendela belakang', -1.2, 1.7, 4.96, Math.PI);
+jendela("Jendela samping", 3.96, 1.7, 1.2, -Math.PI / 2);
+jendela("Jendela belakang", -1.2, 1.7, 4.96, Math.PI);
 
-const lemari = item('Lemari', 0.4, 0, 4.7, Math.PI);
+// Objek Lain
+const lemari = item("Lemari", 0.4, 0, 4.7, Math.PI);
 box(1.1, 1.8, 0.5, GRAY, 0, 0.9, 0, lemari);
 box(0.5, 1.7, 0.03, mat(0x7b8088), -0.1, 0.9, 0.26, lemari);
 box(0.03, 0.14, 0.03, DARK, 0.08, 0.95, 0.29, lemari);
 box(0.8, 0.18, 0.35, CARD, 0, 1.89, 0, lemari);
 
-const ac = item('AC', 0.4, 2.75, 4.85, Math.PI);
+const ac = item("AC", 0.4, 2.75, 4.85, Math.PI);
 box(1.1, 0.32, 0.24, WHITE, 0, 0, 0, ac);
 box(0.9, 0.03, 0.02, DARK, 0, -0.1, 0.13, ac);
 
-const lipat = item('Kursi lipat', 2.2, 0, 4.65, Math.PI);
+const lipat = item("Kursi lipat", 2.2, 0, 4.65, Math.PI);
 for (let i = 0; i < 4; i++) {
   box(0.42, 0.3, 0.05, DARK, 0, 0.82, i * 0.11 - 0.15, lipat);
   for (const sx of [-0.2, 0.2]) cyl(0.015, 0.9, CHROME, sx, 0.45, i * 0.11 - 0.15, lipat);
 }
 
-const kabel = item('Gulungan kabel', -2.3, 0, 4.35);
+const kabel = item("Gulungan kabel", -2.3, 0, 4.35);
 cyl(0.17, 0.5, DARK, 0, 0.27, 0, kabel);
-[0.02, 0.28, 0.54].forEach(y => cyl(0.23, 0.04, CARD, 0, y, 0, kabel));
+[0.02, 0.28, 0.54].forEach((y) => cyl(0.23, 0.04, CARD, 0, y, 0, kabel));
 
-const stop = item('Stop kontak', 0, 0.82, -2);
+const stop = item("Stop kontak", 0, 0.82, -2);
 box(0.16, 0.06, 0.1, WHITE, 0, 0, 0, stop);
 
 /* ---------- Tekstur Foto Anggota ---------- */
-const fotoMat = mat(0xffffff, { map: textTex(['Foto anggota', 'Pilih file di panel'], 512, 384, 42) });
-new THREE.TextureLoader().load('assets/img/Foto_kelompok.jpeg', t => {
+const fotoMat = mat(0xffffff, { map: textTex(["Foto anggota", "Pilih file di panel"], 512, 384, 42) });
+new THREE.TextureLoader().load("assets/img/Foto_kelompok.jpeg", (t) => {
   t.colorSpace = THREE.SRGBColorSpace;
-  scene.traverse(o => {
+  scene.traverse((o) => {
     if (o.userData.foto) {
       o.material.map = o.userData.base.map = t;
       o.material.needsUpdate = true;
     }
   });
 });
-const bingkai = item('Bingkai foto', -3.95, 1.7, 0, Math.PI / 2);
+const bingkai = item("Bingkai foto", -3.95, 1.7, 0, Math.PI / 2);
 box(1.7, 1.3, 0.04, WOOD, 0, 0, 0, bingkai);
 const foto = mesh(new THREE.PlaneGeometry(1.56, 1.16), fotoMat, 0, 0, 0.025, bingkai);
 foto.userData.foto = true;
@@ -249,8 +276,13 @@ Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
 sun.shadow.bias = -0.001;
 
 const NEON = mat(0xffffff, { emissive: 0xffe2ae, emissiveIntensity: 0 });
-const lamps = [[-1.6, -2.2], [1.6, -2.2], [-1.6, 2.0], [1.6, 2.0]].map(([x, z], i) => {
-  const g = item('Lampu ' + (i + 1), x, 2.95, z);
+const lamps = [
+  [-1.6, -2.2],
+  [1.6, -2.2],
+  [-1.6, 2.0],
+  [1.6, 2.0],
+].map(([x, z], i) => {
+  const g = item("Lampu " + (i + 1), x, 2.95, z);
   box(1.0, 0.07, 0.28, GRAY, 0, 0.04, 0, g).castShadow = false;
   const neonMesh = box(0.92, 0.045, 0.2, NEON.clone(), 0, -0.015, 0, g);
   neonMesh.castShadow = false;
@@ -266,18 +298,19 @@ scene.add(hemi, sun);
 
 let malam = false;
 function cahaya() {
-  const k = +$('intensitas').value, c = new THREE.Color($('warna').value);
+  const k = +$("intensitas").value,
+    c = new THREE.Color($("warna").value);
   hemi.color.copy(c);
   sun.color.copy(c);
-  lamps.forEach(l => l.color.copy(c).multiply(new THREE.Color(0xffdfa8)));
+  lamps.forEach((l) => l.color.copy(c).multiply(new THREE.Color(0xffdfa8)));
   if (malam) sun.color.multiply(new THREE.Color(0x6f8cff));
 
   hemi.intensity = (malam ? 0.14 : 1.1) * k;
   sun.intensity = (malam ? 0.15 : 1.4) * k;
-  lamps.forEach(l => l.intensity = (malam ? 6.5 : 0) * k);
+  lamps.forEach((l) => (l.intensity = (malam ? 6.5 : 0) * k));
   scene.background = new THREE.Color(malam ? 0x0b1026 : 0xaed4f2);
 
-  scene.traverse(o => {
+  scene.traverse((o) => {
     if (!o.isMesh || !o.material.emissive) return;
     if (o.userData.isNeon) {
       o.material.emissive.copy(c).multiply(new THREE.Color(0xffe2ae));
@@ -287,22 +320,39 @@ function cahaya() {
     }
   });
 }
-$('intensitas').oninput = $('warna').oninput = cahaya;
-$('mode').onclick = () => {
+$("intensitas").oninput = $("warna").oninput = cahaya;
+$("mode").onclick = () => {
   malam = !malam;
-  $('mode').textContent = malam ? 'Mode siang' : 'Mode malam';
+  $("mode").textContent = malam ? "Mode siang" : "Mode malam";
   cahaya();
 };
 
 /* ---------- Shading ---------- */
-scene.traverse(o => {
+scene.traverse((o) => {
   if (o.isMesh && o.material.isMeshStandardMaterial) o.userData.base = o.material.clone();
 });
+$("shading").onchange = (e) => {
+  const mode = e.target.value;
+  const Type = { phong: THREE.MeshPhongMaterial, lambert: THREE.MeshLambertMaterial }[mode];
+  scene.traverse((o) => {
+    const b = o.userData.base;
+    if (!b) return;
+    if (Type) {
+      o.material = new Type({ color: b.color, map: b.map, emissive: b.emissive, emissiveIntensity: b.emissiveIntensity });
+    } else {
+      o.material = b.clone();
+      o.material.flatShading = mode === "flat";
+      o.material.wireframe = mode === "wire";
+    }
+  });
+  cahaya();
+};
+
 orbit.target.set(-0.5, 0.9, -1);
 camera.position.set(2.5, 2.7, 4.5);
 orbit.update();
 cahaya();
-addEventListener('resize', () => {
+addEventListener("resize", () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
