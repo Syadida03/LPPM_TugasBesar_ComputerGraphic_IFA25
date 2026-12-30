@@ -229,7 +229,7 @@ new THREE.TextureLoader().load('assets/img/Foto_kelompok.jpeg', t => {
   t.colorSpace = THREE.SRGBColorSpace;
   scene.traverse(o => {
     if (o.userData.foto) {
-      o.material.map = t;
+      o.material.map = o.userData.base.map = t;
       o.material.needsUpdate = true;
     }
   });
@@ -248,12 +248,60 @@ sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 });
 sun.shadow.bias = -0.001;
 
+const NEON = mat(0xffffff, { emissive: 0xffe2ae, emissiveIntensity: 0 });
+const lamps = [[-1.6, -2.2], [1.6, -2.2], [-1.6, 2.0], [1.6, 2.0]].map(([x, z], i) => {
+  const g = item('Lampu ' + (i + 1), x, 2.95, z);
+  box(1.0, 0.07, 0.28, GRAY, 0, 0.04, 0, g).castShadow = false;
+  const neonMesh = box(0.92, 0.045, 0.2, NEON.clone(), 0, -0.015, 0, g);
+  neonMesh.castShadow = false;
+  neonMesh.userData.isNeon = true;
+  cyl(0.01, 0.28, DARK, -0.35, 0.18, 0, g).castShadow = false;
+  cyl(0.01, 0.28, DARK, 0.35, 0.18, 0, g).castShadow = false;
+  const l = new THREE.PointLight(0xffe2ae, 0, 11);
+  l.position.y = -0.15;
+  g.add(l);
+  return l;
+});
 scene.add(hemi, sun);
 
+let malam = false;
+function cahaya() {
+  const k = +$('intensitas').value, c = new THREE.Color($('warna').value);
+  hemi.color.copy(c);
+  sun.color.copy(c);
+  lamps.forEach(l => l.color.copy(c).multiply(new THREE.Color(0xffdfa8)));
+  if (malam) sun.color.multiply(new THREE.Color(0x6f8cff));
+
+  hemi.intensity = (malam ? 0.14 : 1.1) * k;
+  sun.intensity = (malam ? 0.15 : 1.4) * k;
+  lamps.forEach(l => l.intensity = (malam ? 6.5 : 0) * k);
+  scene.background = new THREE.Color(malam ? 0x0b1026 : 0xaed4f2);
+
+  scene.traverse(o => {
+    if (!o.isMesh || !o.material.emissive) return;
+    if (o.userData.isNeon) {
+      o.material.emissive.copy(c).multiply(new THREE.Color(0xffe2ae));
+      o.material.emissiveIntensity = malam ? 1.5 * k : 0.05;
+    } else if (o.userData.base?.emissive.getHex() === 0x88bbee) {
+      o.material.emissive.set(malam ? 0x101a3a : 0x88bbee);
+    }
+  });
+}
+$('intensitas').oninput = $('warna').oninput = cahaya;
+$('mode').onclick = () => {
+  malam = !malam;
+  $('mode').textContent = malam ? 'Mode siang' : 'Mode malam';
+  cahaya();
+};
+
+/* ---------- Shading ---------- */
+scene.traverse(o => {
+  if (o.isMesh && o.material.isMeshStandardMaterial) o.userData.base = o.material.clone();
+});
 orbit.target.set(-0.5, 0.9, -1);
 camera.position.set(2.5, 2.7, 4.5);
 orbit.update();
-scene.background = new THREE.Color(0xaed4f2);
+cahaya();
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
