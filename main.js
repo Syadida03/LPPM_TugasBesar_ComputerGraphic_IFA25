@@ -514,10 +514,22 @@ $('resetSemua').onclick = () => {
   pilihBenda(null);
 };
 
-orbit.target.set(-0.5, 0.9, -1);
-camera.position.set(2.5, 2.7, 4.5);
-orbit.update();
+/* ---------- Kamera & Panel ---------- */
+function view(x, y, z, tx, ty, tz) {
+  camera.position.set(x, y, z);
+  orbit.target.set(tx, ty, tz);
+  orbit.update();
+}
+$('depan').onclick = () => view(0, 1.6, 9.5, 0, 1.4, 0);
+$('atas').onclick = () => view(0, 13, 0.01, 0, 0, 0);
+$('bebas').onclick = () => view(2.5, 2.7, 4.5, -0.5, 0.9, -1);
+
+$('tutup').onclick = () => { $('panel').hidden = true; $('buka').hidden = false; };
+$('buka').onclick = () => { $('panel').hidden = false; $('buka').hidden = true; };
+
+$('bebas').onclick();
 cahaya();
+
 addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
