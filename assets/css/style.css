@@ -116,6 +116,12 @@ button.aktif {
   box-shadow: 0 4px 10px rgba(184, 93, 119, 0.28);
 }
 
+select {
+    width: 100%;
+    margin-right: 0;
+    padding: 7px 10px;
+}
+
 label {
   display: block;
   margin-top: 4px;
