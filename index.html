@@ -16,6 +16,15 @@
 </head>
 <body>
   <div id="panel">
+    <b>Benda: <span id="nama">klik salah satu</span></b>
+    <button data-mode="translate" class="aktif">Posisi (G)</button>
+    <button data-mode="rotate">Rotasi (R)</button>
+    <button data-mode="scale">Skala (S)</button>
+    <br>
+    <button id="toggleDrag" class="aktif">Seret benda: ON</button>
+    <button id="reset">Reset benda</button>
+    <button id="resetSemua">Reset semua</button>
+
     <b>Cahaya</b>
     <label>Intensitas <input type="range" id="intensitas" min="0" max="2.5" step="0.05" value="1"></label>
     <label>Warna <input type="color" id="warna" value="#ffffff"></label><br>

@@ -390,6 +390,38 @@ $('toggleDrag').onclick = () => {
   aturGizmo();
 };
 
+const setMode = m => {
+  gizmo.setMode(m);
+  gizmo.showX = gizmo.showY = gizmo.showZ = true;
+  aturGizmo();
+  document.querySelectorAll('[data-mode]').forEach(btn => {
+    btn.classList.toggle('aktif', btn.dataset.mode === m);
+  });
+};
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+
+addEventListener('keydown', e => {
+  const key = e.key.toLowerCase();
+  const m = { g: 'translate', r: 'rotate', s: 'scale' }[key];
+  if (m) setMode(m);
+  if (e.key === 'Escape') pilihBenda(null);
+
+  // Ada benda terpilih: tombol panah menggeser benda sedikit-sedikit
+  const arah = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+  if (arah && terpilih && terpilih !== pintu && !diDinding.test(terpilih.name)) {
+    e.preventDefault();
+    terpilih.position.x = THREE.MathUtils.clamp(terpilih.position.x + arah[0] * 0.1, -3.95, 3.95);
+    terpilih.position.z = THREE.MathUtils.clamp(terpilih.position.z + arah[1] * 0.1, -4.95, 4.95);
+    return;
+  }
+
+  const step = 0.35;
+  if (key === 'w' || e.key === 'ArrowUp') { camera.position.z -= step; orbit.target.z -= step; }
+  if ((key === 's' && !e.ctrlKey && terpilih === null) || e.key === 'ArrowDown') { camera.position.z += step; orbit.target.z += step; }
+  if (key === 'a' || e.key === 'ArrowLeft') { camera.position.x -= step; orbit.target.x -= step; }
+  if (key === 'd' || e.key === 'ArrowRight') { camera.position.x += step; orbit.target.x += step; }
+});
+
 kanvas.addEventListener('pointerdown', e => {
   if (e.button !== 0 || !e.isPrimary || gizmo.axis || e.shiftKey) return;
   awalKlik = { x: e.clientX, y: e.clientY };
@@ -430,7 +462,11 @@ kanvas.addEventListener('pointermove', e => {
   }
   if (!gizmo.dragging) {
     const hover = cariBenda(e);
+    if (hover?.benda === pintu) {
+      kanvas.style.cursor = 'pointer';
+    } else {
       kanvas.style.cursor = (seretBendaAktif && !e.shiftKey && hover) ? 'grab' : 'default';
+    }
   }
 });
 
@@ -439,11 +475,44 @@ const lepas = e => {
     orbit.enabled = true;
     geser = null;
   }
+  // Deteksi klik singkat pada pintu untuk buka/tutup otomatis
+  if (awalKlik && e && Math.hypot(e.clientX - awalKlik.x, e.clientY - awalKlik.y) < 5) {
+    const hasil = cariBenda(e);
+    if (hasil?.benda === pintu) {
+      pintuTerbuka = !pintuTerbuka;
+      targetSudutPintu = pintuTerbuka ? -Math.PI / 2 : 0;
+      $('nama').textContent = `Pintu ruangan (${pintuTerbuka ? 'terbuka' : 'tertutup'})`;
+    }
+  }
   awalKlik = null;
   kanvas.style.cursor = 'default';
 };
 kanvas.addEventListener('pointerup', lepas);
 kanvas.addEventListener('pointercancel', lepas);
+
+$('reset').onclick = () => {
+  if (!terpilih) return;
+  const a = terpilih.userData.awal;
+  terpilih.position.copy(a.p);
+  terpilih.rotation.copy(a.r);
+  terpilih.scale.set(1, 1, 1);
+  if (terpilih === pintu) {
+    pintuTerbuka = false;
+    targetSudutPintu = 0;
+  }
+};
+
+$('resetSemua').onclick = () => {
+  objects.forEach(o => {
+    const a = o.userData.awal;
+    o.position.copy(a.p);
+    o.rotation.copy(a.r);
+    o.scale.set(1, 1, 1);
+  });
+  pintuTerbuka = false;
+  targetSudutPintu = 0;
+  pilihBenda(null);
+};
 
 orbit.target.set(-0.5, 0.9, -1);
 camera.position.set(2.5, 2.7, 4.5);
